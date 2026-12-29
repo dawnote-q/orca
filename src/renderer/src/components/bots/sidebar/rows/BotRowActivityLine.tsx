@@ -223,8 +223,11 @@ export function useBotRowLine(
       : line
   const limit = botRowLimit(stop, line, busy, { chatSessionId: bot.chatSessionId, chats }, t)
   // A paired server's prompt waits in its Home chat: the row's dot says it needs the owner.
-  const status =
+  const homeBadge =
     pairedServerAsk && !bot.paused ? 'permission' : foldBotStatus(homeStatus, bot.paused)
+  // Home may finish before a worker. A window marker gets its counts from the owning window.
+  const status =
+    homeBadge === 'active' && !skipHostReads && workers.working > 0 ? 'working' : homeBadge
   const attentionCount = bot.paused
     ? 0
     : botAttentionCount(
